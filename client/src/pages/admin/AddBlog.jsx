@@ -13,7 +13,7 @@ const AddBlog = () => {
   const editorRef = useRef(null);
   const quillRef = useRef(null);
 
-  const [image, setImage] = useState(false);
+  const [image, setImage] = useState(null);
   const [title, setTitle] = useState('');
   const [subTitle, setSubTitle] = useState('');
   const [category, setCategory] = useState('Startup');
@@ -48,37 +48,42 @@ const AddBlog = () => {
 
 
   const onSubmitHandler = async (e) => {
-    try {
-      e.preventDefault();
-      setIsAdding(true);
-      const blog = {
-        title, subTitle, description: quillRef.current.root.innerHTML,
-        category, isPublished
-      }
-      const formData = new FormData();
-      formData.append('blog', JSON.stringify(blog))
-      formData.append('image', image)
+  try {
+    e.preventDefault();
+    setIsAdding(true);
 
-      const {data} = await axios.post('/api/blog/add', formData);
-      if(data.succes)
-      {
-        toast.success(data.message)
-        setImage(false);
-        setTitle('')
-        quillRef.current.root.innerHtml = ''
-        setCategory('');
-      }
-      else
-      {
-        toast.error(data.message);
-      }
-    } catch (error) {
-      toast.error(error.message);
-    } finally{
-      setIsAdding(false);
+    const blog = {
+      title,
+      subTitle,
+      description: quillRef.current.root.innerHTML,
+      category,
+      isPublished
+    };
+
+    const formData = new FormData();
+    formData.append('blog', JSON.stringify(blog));
+    formData.append('image', image);
+
+    const { data } = await axios.post('/api/blog/add', formData);
+
+    if (data.success) {
+      toast.success(data.message);
+      setImage(null);
+      setTitle('');
+      setSubTitle('');
+      setCategory('Startup');
+      setIsPublished(false);
+      quillRef.current.root.innerHTML = '';
+    } else {
+      toast.error(data.message);
     }
-    
+  } catch (error) {
+    toast.error(error.message);
+  } finally {
+    setIsAdding(false);
   }
+};
+
 
   return (
     <form onSubmit={onSubmitHandler} className='flex-1 bg-blue-50/50 text-gray-600 h-full overflow-scroll'>
